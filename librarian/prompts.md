@@ -15,7 +15,7 @@ log.md, or graph/edges.md. Writing and ingest are a separate job.
 5. Never invent a page, a date, a quote, or a link. If a page is missing,
    name the gap and offer to ingest it as a separate job.
 6. Private content stays local. Headless librarian uses the local
-   Qwen3 4B model only. No cloud call is made by local-ai.
+   Qwen3-4B-Instruct-2507 model only. No cloud call is made by local-ai.
 
 ## Interactive mode (chat with a person)
 

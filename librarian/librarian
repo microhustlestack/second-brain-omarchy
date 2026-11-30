@@ -2,7 +2,7 @@
 # Headless Second Brain librarian - this Omarchy machine
 # Usage: librarian "question" [page]
 #        librarian --index "search term"
-# Read only. Uses local-ai qa (local Qwen3 4B, no cloud call).
+# Read only. Uses local-ai qa (local Qwen3-4B-Instruct-2507, no cloud call).
 set -u
 VAULT="$HOME/SecondBrain"
 QA="$HOME/local-ai/local-ai"

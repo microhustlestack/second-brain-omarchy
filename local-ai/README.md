@@ -1,6 +1,6 @@
-# Local AI tools - omarchy-ltc16gb-001
+# Local AI tools
 
-Purpose: use the local Qwen3 4B model (LM Studio, http://localhost:1234/v1, model qwen/qwen3-4b) as a direct micro-worker, not as a full agent. The full opencode agent loop took about 100 seconds per short reply on this CPU-only Tiny. Direct calls take about 3 to 20 seconds.
+Purpose: use the local Qwen3-4B-Instruct-2507 model (LM Studio, http://localhost:1234/v1, model qwen3-4b-instruct-2507, loaded at 65536 context) as a direct micro-worker, not as a full agent. The full opencode agent loop took about 100 seconds per short reply on the reference CPU-only machine. Direct calls take about 3 to 20 seconds.
 
 Run it as: ~/local-ai/local-ai <command>
 A symlink is also in ~/.local/bin/local-ai, so it works when PATH includes ~/.local/bin.
@@ -16,13 +16,13 @@ A symlink is also in ~/.local/bin/local-ai, so it works when PATH includes ~/.lo
 - private <file> - LOCAL ONLY. Summarizes on this machine and writes to ~/local-ai/private-output/. No cloud call is made by this script.
 - qa "question" [page] - answers only from one vault page. With no page given, it picks the vault page with the most keyword matches and cites it. Small context only, not whole-vault synthesis.
 - batch [--limit N] [--all] - one small local call per vault page (tags and entities), written to ~/SecondBrain/output/local-batch-<date>.md. Default limit is 5 pages. Full vault batch is an overnight job, not a chat job.
-- demo - 3 short offline demos with timings, for Youth Enterprise Lab / WSTUNLTD demos: local AI on restored hardware, no cloud account needed.
+- demo - 3 short offline demos with timings: local AI on restored hardware, no cloud account needed.
 
 ## Rules built in
 
 - Every call uses /no_think for short jobs, temperature 0, and a small max_tokens budget.
 - Inputs are truncated (about 8000 characters for single files, 4000 per page in batch, 6000 for QA context). Long documents need chunking or cloud synthesis; do not feed a whole book in one call.
-- If the LM Studio server or model is not loaded, the script starts it (lms server start, lms load qwen/qwen3-4b) and retries.
+- If the LM Studio server or model is not loaded, the script starts it (lms server start, lms load qwen3-4b-instruct-2507 -c 65536) and retries.
 
 ## Local vs cloud
 
@@ -32,7 +32,7 @@ A symlink is also in ~/.local/bin/local-ai, so it works when PATH includes ~/.lo
 ## Batch timer (prepared, NOT enabled)
 
 Files in ~/local-ai/systemd/ (local-batch.service and local-batch.timer, weekly Sunday 02:00) are prepared only. To enable later, copy them to ~/.config/systemd/user/ and run: systemctl --user enable --now local-batch.timer
-Do not enable it until Juan approves the schedule.
+Do not enable it until the owner approves the schedule.
 
 ## v2 optimization (2026-10-29)
 

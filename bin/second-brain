@@ -443,8 +443,8 @@ cmd_model() {
     tier="minimal"; model_id="qwen/qwen3-1.7b"; approx="~1.2GB download"
     model_desc="Qwen3 1.7B (Q4). Works, but expect slow, short answers. Usable for ingest triage only."
   elif [[ "$ram_gb" -le 8 ]]; then
-    tier="small (8GB class)"; model_id="qwen/qwen3-4b"; approx="~2.5GB download"
-    model_desc="Qwen3 4B (Q4_K_M). The validated floor for this system: chat, ingest, and summaries on 8GB machines like the 2018 Mac Mini."
+    tier="small (8GB class)"; model_id="qwen3-4b-instruct-2507"; approx="~2.5GB download"
+    model_desc="Qwen3-4B-Instruct-2507 (Q4_K_M), the July 2025 refresh of Qwen3 4B: non-thinking, 262K native context, served at 65536 context in this system. The validated floor for this system: chat, ingest, and summaries on 8GB machines like the 2018 Mac Mini."
   elif [[ "$ram_gb" -le 16 ]]; then
     tier="mainstream (16GB class)"; model_id="qwen/qwen3-8b"; approx="~5GB download"
     model_desc="Qwen3 8B (Q4_K_M). The sweet spot for most new and refurbished machines: full ingest, query, and task execution."

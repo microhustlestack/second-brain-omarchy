@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""local-ai v2: optimized direct use of the local Qwen3 4B model via LM Studio.
+"""local-ai v2: optimized direct use of the local Qwen3-4B-Instruct-2507 model via LM Studio.
 Router v2 checks RAM and task size before choosing local vs cloud, caches
 repeat jobs locally, and enforces a green/yellow/red Trust Layer gate.
-No agent loop, no thinking mode for short jobs, no cloud call from this script."""
+No agent loop, no thinking mode for short jobs, no cloud call from this script.
+2026-11-20: default model switched from qwen/qwen3-4b to
+qwen3-4b-instruct-2507, served at 65536 context. The original Qwen3 4B
+was removed from the reference install the same day."""
 import hashlib, json, os, re, subprocess, sys, time, urllib.request
 from pathlib import Path
 
 API = "http://localhost:1234/v1/chat/completions"
 MODELS = "http://localhost:1234/v1/models"
-MODEL = "qwen/qwen3-4b"
+MODEL = "qwen3-4b-instruct-2507"
 HOME = Path.home()
 VAULT = HOME / "SecondBrain"
 BASE = HOME / "local-ai"
@@ -51,7 +54,7 @@ def ensure_model():
     env = dict(os.environ)
     env["PATH"] = str(HOME / ".lmstudio" / "bin") + ":" + env.get("PATH", "")
     subprocess.run(["lms", "server", "start"], env=env, capture_output=True, text=True)
-    subprocess.run(["lms", "load", MODEL, "-y"], env=env, capture_output=True, text=True)
+    subprocess.run(["lms", "load", MODEL, "-c", "65536", "-y"], env=env, capture_output=True, text=True)
     for _ in range(10):
         time.sleep(2)
         try:
@@ -60,7 +63,7 @@ def ensure_model():
                     return True
         except Exception:
             continue
-    print("Local model is not responding on port 1234. Start it with: lms server start && lms load qwen/qwen3-4b", file=sys.stderr)
+    print("Local model is not responding on port 1234. Start it with: lms server start && lms load qwen3-4b-instruct-2507 -c 65536", file=sys.stderr)
     return False
 
 def model_ok():

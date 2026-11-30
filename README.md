@@ -135,7 +135,7 @@ Linux**, on a brand-new machine or a refurbished one. The full sequence:
 | Machine RAM | Tier | Recommended (LM Studio, Q4_K_M) | Download |
 |---|---|---|---|
 | 4GB or less | minimal | Qwen3 1.7B | ~1.2GB |
-| 8GB | small | Qwen3 4B | ~2.5GB |
+| 8GB | small | Qwen3-4B-Instruct-2507 | ~2.5GB |
 | 16GB | mainstream | Qwen3 8B | ~5GB |
 | 32GB | strong | Qwen3 14B | ~9GB |
 | 64GB | workstation | Qwen3 32B | ~20GB |
@@ -147,6 +147,13 @@ GPU machines prefer a model that fits VRAM for full speed. The 8GB row is
 the validated floor: it is the class of the 2018 Mac Mini build unit.
 When in doubt, `second-brain model` measures the actual machine instead
 of guessing from the spec sheet.
+
+Model history: the 8GB floor model was refreshed in November 2026.
+Qwen3-4B-Instruct-2507 (the July 2025 refresh of Qwen3 4B: non-thinking,
+262K native context) replaces the original Qwen3 4B and is served at
+65536 context in this system. On the reference install, a supervised
+coding workhorse, Qwen2.5-Coder-7B at 32768 context, sits alongside it
+for agent work; the librarian and ingest stay on the 2507.
 
 ## Install route 1: AUR (the real Omarchy route)
 
