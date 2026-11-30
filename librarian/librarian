@@ -18,7 +18,7 @@ if [ $# -lt 1 ]; then
 fi
 OUT="$("$QA" qa "$@" 2>&1)"
 echo "$OUT"
-if echo "$OUT" | grep -q "No matching vault page found"; then
+if echo "$OUT" | grep -q "not in the vault"; then
   echo ""
   echo "Index fallback (matching lines in index.md):"
   grep -i -- "$1" "$VAULT/index.md" || echo "No matching index lines. This topic is not in the vault yet."

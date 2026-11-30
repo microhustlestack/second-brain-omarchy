@@ -48,6 +48,32 @@ Do not enable it until the owner approves the schedule.
 - QA no longer searches log.md, index.md, SCHEMA.md, or AGENTS.md, which were winning on keyword count and giving vague answers. QA now picks a real content page. Tested: Trust Layer QA went from a vague log.md answer (25.5s) to a correct PROV1D3NC3 OS page answer (12.0s), and explicit-page QA gave the full green/yellow/red answer in 8.0s.
 - Rule: use `qa` for vault facts, `ask` for generation only. Ask has no vault context, so a local model that never saw PROV1D3NC3 in training will invent a generic answer. That happened on the first try and is why QA exists.
 
+## QA grounding (2026-11-20)
+
+The qa path answers from one retrieved page, and a small local model
+will happily improvise when that page does not actually cover the
+question. Three layers stop that:
+
+- **Retrieval relevance gate.** Before the model is asked anything, the
+  best-matching page must contain at least 3 distinct question terms,
+  cover at least 45% of them, and fewer than 25% of the question's
+  terms may be absent from the whole vault. Below the gate, qa returns
+  the refusal "That is not in the vault. I will not guess at it." and
+  the model is never called.
+- **Hardened prompt.** The model may use only the retrieved page as
+  evidence. If the answer is not stated there, its only allowed reply
+  is exactly "That is not in the vault." It must cite the source page
+  in the form (Source: <page.md>).
+- **Post-answer citation check.** An answer that cites a page other
+  than the retrieved one, or fails to cite it, is replaced with the
+  refusal instead of being passed through as a vault answer.
+
+The gate thresholds were calibrated on the reference install's vault
+(real questions scored coverage 0.50 or better; every invented-answer
+case scored coverage 0.43 or worse, or absence 0.29 or worse). They are
+calibrated to that vault's shape; re-check them on a very different
+vault before trusting them.
+
 ## Install from GitHub
 
 Snapshot pushes do not preserve executable mode, so after cloning run: chmod +x local-ai

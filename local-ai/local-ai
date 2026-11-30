@@ -5,7 +5,11 @@ repeat jobs locally, and enforces a green/yellow/red Trust Layer gate.
 No agent loop, no thinking mode for short jobs, no cloud call from this script.
 2026-11-20: default model switched from qwen/qwen3-4b to
 qwen3-4b-instruct-2507, served at 65536 context. The original Qwen3 4B
-was removed from the reference install the same day."""
+was removed from the reference install the same day. The qa path gained
+a grounding layer the same day: a retrieval relevance gate, a hardened
+context-only prompt, and a post-answer citation check, so a retrieval
+miss returns an honest not-in-the-vault answer instead of an invented
+one."""
 import hashlib, json, os, re, subprocess, sys, time, urllib.request
 from pathlib import Path
 
@@ -19,6 +23,15 @@ CACHE_DIR = BASE / "cache"
 AUDIT_LOG = BASE / "audit.log"
 POLICY_FILE = BASE / "policy.json"
 STOP = {"what","when","where","which","with","from","about","that","this","there","here","have","been","will","would","should","your","their"}
+# QA grounding gate (2026-11-20, calibrated on the reference install's
+# A/B question set): real questions scored coverage >= 0.50 and
+# vault-absence <= 0.10, while every invented-answer case scored
+# coverage <= 0.43 or absence >= 0.29. The thresholds are calibrated
+# to that vault; re-check them if a vault's shape changes a lot.
+GATE_MIN_MATCHED = 3      # distinct question terms the best page must contain
+GATE_MIN_COVERAGE = 0.45  # share of distinct question terms the page must hit
+GATE_MAX_ABSENT = 0.25    # share of terms absent from the whole vault that fails
+NOT_IN_VAULT = "That is not in the vault. I will not guess at it."
 
 def mem_available_gb():
     try:
@@ -225,16 +238,49 @@ def main():
         if len(sys.argv) > 3:
             page = Path(sys.argv[3]).expanduser(); context = page.read_text(errors="ignore")[:6000]; source = page.name
         else:
-            words = [w for w in re.findall(r"[a-z]+", q.lower()) if len(w) > 3 and w not in STOP]
-            best, best_n = None, 0
-            for f in sorted(VAULT.rglob("*.md")) if VAULT.exists() else []:
-                if any(x in f.parts for x in ("templates", "output", ".obsidian")) or f.name in ("log.md", "index.md", "SCHEMA.md", "AGENTS.md"): continue
-                t = f.read_text(errors="ignore").lower(); n = sum(t.count(w) for w in words)
-                if n > best_n: best, best_n = f, n
+            words = list(dict.fromkeys(w for w in re.findall(r"[a-z]+", q.lower()) if len(w) > 3 and w not in STOP))
+            best, best_n, best_matched, absent = None, 0, [], 0
+            if VAULT.exists():
+                texts = []
+                for f in sorted(VAULT.rglob("*.md")):
+                    if any(x in f.parts for x in ("templates", "output", ".obsidian")) or f.name in ("log.md", "index.md", "SCHEMA.md", "AGENTS.md"): continue
+                    texts.append((f, f.read_text(errors="ignore").lower()))
+                df = {w: sum(1 for _, t in texts if w in t) for w in words}
+                absent = sum(1 for w in words if df[w] == 0)
+                for f, t in texts:
+                    n = sum(t.count(w) for w in words)
+                    if n > best_n: best, best_n, best_matched = f, n, [w for w in words if w in t]
             if not best:
-                print("No matching vault page found."); return
+                print(NOT_IN_VAULT + " No vault page mentions the terms in that question."); return
+            # Retrieval relevance gate (2026-11-20): a page that barely
+            # overlaps the question is not evidence. When the overlap is
+            # too thin, or too much of the question appears nowhere in
+            # the vault, answer honestly instead of letting the model
+            # improvise from an unrelated page.
+            coverage = len(best_matched) / len(words) if words else 0
+            absent_frac = absent / len(words) if words else 1
+            if len(best_matched) < min(GATE_MIN_MATCHED, len(words)) or coverage < GATE_MIN_COVERAGE or absent_frac >= GATE_MAX_ABSENT:
+                print(NOT_IN_VAULT + f" The closest page ({best.name}) matches {len(best_matched)} of {len(words)} question terms, and {absent} of those terms appear nowhere in the vault.")
+                print(f"\n[local, source: none, retrieval gate: {best.name} coverage {coverage:.2f}, absent {absent}/{len(words)}]")
+                return
             context = best.read_text(errors="ignore")[:6000]; source = best.name
-        out, s, cached = chat_cached(f"Answer only from the context below. If it is not in the context, say so. Cite the source page at the end.\n\nQuestion: {q}\n\nContext from {source}:\n{context}", 250)
+        out, s, cached = chat_cached(f"Answer ONLY from the context below. The context is the only evidence you may use. If the answer is not stated in the context, reply with exactly: \"That is not in the vault.\" You may paraphrase and summarize what the context states, but do not add facts, names, dates, or claims that are not in the context, and do not fill gaps from your own knowledge. End the answer by citing the source page in exactly this form: (Source: {source})\n\nQuestion: {q}\n\nContext from {source}:\n{context}", 250)
+        if out.startswith("That is not in the vault"):
+            print(out); print(f"\n[local, source: {source}, model declined: not in the context]")
+            return
+        # Citation check (2026-11-20): a grounded answer cites the page
+        # it was given and no other page. Anything else is not passed
+        # through as a vault answer.
+        cited = set(re.findall(r"[\w\-]+\.md", out))
+        stray = sorted(cited - {source})
+        if stray:
+            print(NOT_IN_VAULT + f" The model's answer cited {stray}, not the retrieved page ({source}), so it was not grounded in the vault.")
+            print(f"\n[local, source: {source}, citation check stopped it]")
+            return
+        if source not in out:
+            print(NOT_IN_VAULT + f" The model's answer did not cite the retrieved page ({source}), so it was not passed through as a vault answer.")
+            print(f"\n[local, source: {source}, citation check stopped it]")
+            return
         print(out); print(f"\n[local, source: {source}, {s}s{' cached' if cached else ''}]")
     elif cmd == "batch":
         limit = 5; all_pages = False
