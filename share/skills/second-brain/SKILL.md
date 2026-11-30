@@ -25,7 +25,10 @@ and follow it exactly. This skill routes; the schema governs.
 **Ingest.** Detection is mechanical, processing is yours. Run
 `second-brain ingest --dry-run` to see the delta (raw files with no ledger
 entry in `log.md`), or let the systemd path watcher / nightly timer drive
-it. Sources live in `raw/` and are never edited. Before writing, read
+it. The triggers only queue the work unless an agent command is
+configured, and queue-only is the safe default: an unattended agent run
+can damage vault structure files, so a person should glance at the queue
+before an agent processes it. Sources live in `raw/` and are never edited. Before writing, read
 `index.md` and `log.md` and note existing entities: update them, never
 create fragmented duplicates.
 

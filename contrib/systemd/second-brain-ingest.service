@@ -13,3 +13,10 @@ ExecStart=/usr/bin/second-brain ingest
 # Without one, ingest writes a queue and prompt into the vault's output/
 # folder for the next manual agent run. Either way it is safe to trigger
 # often: the delta check makes repeat runs no-ops.
+#
+# Recommended default: leave AGENT_CMD unset (queue-only), even when
+# this unit is enabled. An unattended agent run can damage vault
+# structure files (on the reference install one overwrote
+# graph/edges.md). Queue-only keeps a human glance between the trigger
+# and any vault write. Set AGENT_CMD only for supervised runs, or once
+# the vault is under version control and a bad run can be rolled back.

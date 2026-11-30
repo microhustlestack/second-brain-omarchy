@@ -41,6 +41,9 @@ install_user() {
   ok "Units:    ~/.config/systemd/user/second-brain-*.{service,timer,path} (not enabled)"
   info "Enable automation: systemctl --user daemon-reload, then enable"
   info "second-brain-ingest.path (real-time) or second-brain-ingest.timer (nightly 02:00)"
+  info "Automation stays queue-only until you set AGENT_CMD in"
+  info "~/.config/second-brain/config. That is the safe default: the"
+  info "triggers write a queue, a person runs the agent. See README."
   case ":$PATH:" in
     *":$HOME/.local/bin:"*) ;;
     *) warn "~/.local/bin is not on PATH in this shell. Omarchy adds it by default." ;;

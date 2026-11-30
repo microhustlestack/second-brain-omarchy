@@ -378,6 +378,15 @@ AGENT_CMD=opencode run "Read {PROMPT_FILE} and execute it"
 Without an agent command, ingest is queue-only: safe for appliances and
 for owners who want a human glance before an agent touches the vault.
 
+**Queue-only is the recommended default, even on machines where an
+agent command is available.** The triggers are safe to enable precisely
+because, on their own, they only write the queue and the prompt. On the
+reference install, an unattended agent run once overwrote
+`graph/edges.md`, and the vault had to be restored by hand. Set
+`AGENT_CMD` when a person is supervising the run, or once the vault is
+under version control (git) so a bad run can be rolled back. Until
+then, let the watcher fire, and run the queued prompt yourself.
+
 Renaming a processed raw file makes it look new (its ledger entry names
 the old path). The agent's index check catches the duplicate; rename the
 ledger entry if you rename the source.
