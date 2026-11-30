@@ -11,6 +11,12 @@
       "note": "Interactive librarian path. Skill is deployed by second-brain install; approve for librarian use on each machine.",
       "reference": "~/.config/opencode/skills/second-brain/SKILL.md",
       "status": "proposed"
+    },
+    {
+      "name": "liteparse-ocria",
+      "note": "Document extraction front end for ingest: OCR and layout parsing for PDFs whose embedded text layer is empty or incomplete (scanned pages, image-only slide decks), where pdftotext returns nothing. LiteParse is Apache 2.0; the OCRia-nano model weights are RAIL-M: free for research, personal, and commercial use under $2M revenue and under $2M funding, with a paid license above that, and no competing parsing or OCR products at any size. Tested on the reference install (Ryzen 3 PRO 4350GE class CPU, no GPU): a full 8-page image-only deck parsed at about 270 ms per page with clean body text and correctly paired structured content. Template default: proposed, pending owner approval on each machine per the agent-workspace guardrail.",
+      "reference": "lit (LiteParse CLI) with the ocria-nano model, models pulled once with: lit models pull ocria-nano",
+      "status": "proposed"
     }
   ]
 }

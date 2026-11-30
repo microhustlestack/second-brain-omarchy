@@ -382,6 +382,37 @@ Renaming a processed raw file makes it look new (its ledger entry names
 the old path). The agent's index check catches the duplicate; rename the
 ledger entry if you rename the source.
 
+## Document extraction for ingest
+
+Ingest reads extracted text, and the simple extraction path has a blind
+spot: `pdftotext` reads only a PDF's embedded text layer. Image-only
+PDFs (scanned pages, slide decks exported as images) have no text
+layer, so extraction returns nothing and the source effectively does
+not exist for the agent, even though a person can open and read it.
+
+The approved front end for those files is **LiteParse with the
+OCRia-nano-1 backend** (`lit`, models fetched once with
+`lit models pull ocria-nano`). It is a CPU-only OCR and layout pipeline:
+no GPU and no special CPU instructions needed. On the reference install
+(a Ryzen 3 PRO 4350GE class CPU) it parsed a full 8-page image-only
+deck at about 270 ms per page, with clean body text and structured
+content (a sponsor-level list) correctly paired. Minor cosmetic noise
+in logo artwork and the odd character slip are normal; body text,
+figures, and dates came through intact, and nothing was invented.
+
+Licensing, stated plainly because it is not plain open weights:
+LiteParse itself is Apache 2.0. The OCRia model weights are under a
+RAIL-M style license: free for research, personal use, and commercial
+use under $2M revenue AND under $2M funding, a paid license above
+that, and no competing parsing or OCR products at any size. Most
+owners of this system are far under those lines, but check before
+building a product on it.
+
+The tool is registered the way this package registers every tool: an
+entry in the librarian task's `tools.json`, `"status": "proposed"` in
+the template, approved by the owner on each machine before agents use
+it. The skill's ingest operation tells the agent when to reach for it.
+
 ## Backup patterns: using the Second Brain as a local backup
 
 The vault is plain markdown in folders you own, so it doubles as a

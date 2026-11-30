@@ -27,7 +27,19 @@ and follow it exactly. This skill routes; the schema governs.
 entry in `log.md`), or let the systemd path watcher / nightly timer drive
 it. Sources live in `raw/` and are never edited. Before writing, read
 `index.md` and `log.md` and note existing entities: update them, never
-create fragmented duplicates. Write a summary from
+create fragmented duplicates.
+
+**Extract before you ingest.** A source only ingests as well as its
+extracted text. Plain-text and markdown sources read directly. For PDFs,
+do not trust the embedded text layer alone: `pdftotext` returns nothing
+at all on image-only PDFs (scanned pages, slide decks exported as
+images), and a partial text layer can silently drop pages. When a PDF's
+text layer is empty or clearly incomplete, run the extraction tool
+first (LiteParse with the OCRia-nano backend, registered in the
+librarian task's `tools.json`) and ingest from its output. The raw file
+itself is never modified; extraction output is a working copy.
+
+Write a summary from
 `templates/source-summary.md`, update `index.md`, update every related page
 in `wiki/` and the PARA folders, add triples to `graph/edges.md` using only
 verbs from `graph/ontology.md`, and append one ledger entry per source file
