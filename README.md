@@ -1,3 +1,5 @@
+![second-brain-omarchy by WSTUNLTD](assets/second-brain-omarchy-hero-cover-wstunltd.png)
+
 # WSTUNLTD™ Second Brain Omarchy by JJUANtheBRAND™
 
 **Second Brain template for Omarchy Linux.** PARA filing + LLM Wiki
