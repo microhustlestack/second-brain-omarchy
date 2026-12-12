@@ -26,6 +26,9 @@ install_user() {
   rm -rf "$HOME/.local/share/second-brain/agent-workspace"
   cp -r "$REPO_DIR/share/agent-workspace" "$HOME/.local/share/second-brain/agent-workspace"
   ok "Workspace template: ~/.local/share/second-brain/agent-workspace"
+  rm -rf "$HOME/.local/share/second-brain/bench"
+  cp -r "$REPO_DIR/bench" "$HOME/.local/share/second-brain/bench"
+  ok "Bench:    ~/.local/share/second-brain/bench"
   mkdir -p "$HOME/.local/share/applications"
   cp "$REPO_DIR/share/applications/second-brain.desktop" "$HOME/.local/share/applications/"
   # systemd user units (lint timer, ingest watcher, ingest timer), with

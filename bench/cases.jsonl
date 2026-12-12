@@ -1,0 +1,17 @@
+{"type": "qa", "id": "q01", "question": "Who runs the tool library checkout desk?", "expect_pages": ["wiki/people/alex-rivera.md"]}
+{"type": "qa", "id": "q02", "question": "Who leads Bike Repair Day?", "expect_pages": ["wiki/people/alex-chen.md"]}
+{"type": "qa", "id": "q03", "question": "Which org sponsors Harbor Fest?", "expect_pages": ["wiki/orgs/harbor-market.md"]}
+{"type": "qa", "id": "q04", "question": "Who keeps the community fridge stocked?", "expect_pages": ["wiki/people/sam-park.md"]}
+{"type": "qa", "id": "q05", "question": "Where is the tool library hosted?", "expect_pages": ["wiki/orgs/north-library.md"]}
+{"type": "qa", "id": "q06", "question": "Who coordinates Harbor Fest volunteers?", "expect_pages": ["wiki/people/maria-ortiz.md"]}
+{"type": "qa", "id": "q07", "question": "How many meals does the community fridge serve each week?", "expect_pages": ["wiki/concepts/community-fridge.md"]}
+{"type": "qa", "id": "q08", "question": "What happens at Bike Repair Day?", "expect_pages": ["wiki/projects/bike-repair-day.md"]}
+{"type": "link", "id": "l01", "page": "wiki/projects/harbor-fest.md", "expect_links": ["people/maria-ortiz", "orgs/harbor-market"]}
+{"type": "link", "id": "l02", "page": "wiki/concepts/tool-library.md", "expect_links": ["orgs/north-library", "people/alex-rivera"]}
+{"type": "link", "id": "l03", "page": "wiki/concepts/community-fridge.md", "expect_links": ["people/sam-park", "orgs/harbor-market", "projects/harbor-fest"]}
+{"type": "link", "id": "l04", "page": "wiki/projects/bike-repair-day.md", "expect_links": ["people/alex-chen", "orgs/north-library"]}
+{"type": "link", "id": "l05", "page": "wiki/people/maria-ortiz.md", "expect_links": ["projects/harbor-fest", "orgs/harbor-market"]}
+{"type": "fact", "id": "f01", "question": "how many meals does the community fridge serve each week?", "expect_metric": "fridge.meals_per_week", "expect_value": 120}
+{"type": "fact", "id": "f02", "question": "how many tools are in the tool library catalog?", "expect_metric": "tool_library.tools.count", "expect_value": 340}
+{"type": "fact", "id": "f03", "question": "how many volunteers does Harbor Fest have?", "expect_metric": "harbor_fest.volunteers.count", "expect_value": 45}
+{"type": "fact", "id": "f04", "question": "how many seats does the Harbor Fest stage have?", "expect_metric": "harbor_fest.stage.seats", "expect_absent": true}

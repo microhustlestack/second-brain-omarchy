@@ -51,6 +51,9 @@ package() {
   # `second-brain workspace init`.
   cp -r share/agent-workspace "$pkgdir/usr/share/second-brain/agent-workspace"
 
+  # Bench (Phase 0): sample vault, sample cases, deterministic engine.
+  cp -r bench "$pkgdir/usr/share/second-brain/bench"
+
   # Docs (model swap durability checklist)
   install -Dm644 docs/model-swap-durability-checklist.md \
     "$pkgdir/usr/share/doc/$pkgname/model-swap-durability-checklist.md"

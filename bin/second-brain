@@ -507,6 +507,62 @@ cmd_model() {
   fi
 }
 
+find_bench_dir() {
+  if [[ -n "${SECOND_BRAIN_BENCH_DIR:-}" && -d "$SECOND_BRAIN_BENCH_DIR" ]]; then
+    echo "$SECOND_BRAIN_BENCH_DIR"; return 0
+  fi
+  local script_dir
+  script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  local candidates=(
+    "/usr/share/second-brain/bench"
+    "$HOME/.local/share/second-brain/bench"
+    "$script_dir/../bench"
+  )
+  local c
+  for c in "${candidates[@]}"; do
+    if [[ -d "$c" ]]; then echo "$c"; return 0; fi
+  done
+  return 1
+}
+
+cmd_bench() {
+  local cases="" json=0 vault_override=""
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --cases) cases="$2"; shift 2 ;;
+      --vault) vault_override="$2"; shift 2 ;;
+      --json) json=1; shift ;;
+      *) echo "Unknown bench option: $1" >&2; exit 2 ;;
+    esac
+  done
+  local bench_dir
+  bench_dir="$(find_bench_dir)" || { echo "Bench files not found. Reinstall the package." >&2; exit 1; }
+  local engine="$bench_dir/run-bench.py"
+  [[ -f "$engine" ]] || { echo "Bench engine missing: $engine" >&2; exit 1; }
+
+  # Default run: shipped sample cases against the shipped sample vault.
+  # With --cases: the owner's cases against the configured vault (or
+  # --vault), so private case files stay outside the repo by design.
+  local vault
+  if [[ -z "$cases" ]]; then
+    cases="$bench_dir/cases.jsonl"
+    vault="${vault_override:-$bench_dir/sample-vault}"
+  else
+    load_vault
+    vault="${vault_override:-$STATE_VAULT}"
+  fi
+  [[ -d "$vault" ]] || { echo "Vault not found: $vault" >&2; exit 1; }
+  [[ -f "$cases" ]] || { echo "Cases file not found: $cases" >&2; exit 1; }
+  vault="$(cd "$vault" && pwd)"
+
+  local outdir="$vault/output"
+  mkdir -p "$outdir"
+  local out="$outdir/bench-$(today).md"
+  local args=(--vault "$vault" --cases "$cases" --out "$out" --date "$(today)")
+  if [[ $json -eq 1 ]]; then args+=(--json); fi
+  python3 "$engine" "${args[@]}"
+}
+
 cmd_scan() {
   load_vault
   local vault="$STATE_VAULT"
@@ -621,6 +677,8 @@ Usage:
   second-brain workspace <cmd>                   Execution layer: init | new | check | path
   second-brain model [--mode local|hybrid] [--save]  Recommend an LM Studio model for this machine
   second-brain scan                              CEREBRO gap scan into output/
+  second-brain bench [--cases <file>] [--vault <path>] [--json]
+                                               Self-grading bench (Phase 0): sample vault by default
   second-brain status                            Vault counts and last log entry
   second-brain open                              Open the vault (Obsidian if present)
   second-brain doctor                            Check dependencies
@@ -642,6 +700,7 @@ case "${1:-help}" in
   workspace) shift; cmd_workspace "$@" ;;
   model) shift; cmd_model "$@" ;;
   scan|lint) shift; cmd_scan ;;
+  bench) shift; cmd_bench "$@" ;;
   open) shift; cmd_open ;;
   status) shift; cmd_status ;;
   doctor) shift; cmd_doctor ;;
